@@ -83,6 +83,7 @@ body.past3d #mtv{opacity:1;pointer-events:auto}
 .card .pic img.b{opacity:0}
 .card.flip .pic img.b{opacity:1}
 .card.flip .pic img.f{opacity:0}
+.card .pic{touch-action:pan-y}
 .flip2{position:absolute;left:12px;bottom:10px;z-index:2;display:flex;gap:6px}.flip2 button{font-size:18px;color:var(--dim);background:none;border:1px solid transparent;padding:2px 8px;font-family:inherit;cursor:pointer}.flip2 button.on{color:var(--fg);border-color:var(--fg)}
 .card .meta{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;font-size:26px}
 .card .sub{color:var(--dim);font-size:20px}
@@ -161,7 +162,13 @@ addEventListener('scroll',()=>document.body.classList.toggle('past3d',SC.getBoun
 // 购买条在商品区出现时收起
 const bar=document.getElementById('bar'),shop=document.getElementById('shop');
 new IntersectionObserver(es=>es.forEach(e=>{bar.classList.toggle('hide',e.isIntersecting);document.body.classList.toggle('shopview',e.isIntersecting)}),{threshold:.05}).observe(shop);
-document.querySelectorAll('.flip2 button').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();const c=b.closest('.card');c.classList.toggle('flip',b.dataset.side==='b');c.querySelectorAll('.flip2 button').forEach(x=>x.classList.toggle('on',x===b))}));
+function side(c,s){c.classList.toggle('flip',s==='b');c.querySelectorAll('.flip2 button').forEach(x=>x.classList.toggle('on',x.dataset.side===s))}
+document.querySelectorAll('.flip2 button').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();side(b.closest('.card'),b.dataset.side)}));
+// 左滑看背面，右滑回正面
+document.querySelectorAll('.card .pic').forEach(p=>{let x0=null,y0=0;
+  p.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+  p.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
+    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5)side(p.closest('.card'),dx<0?'b':'f')},{passive:true});});
 // shop cards
 const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('on')),{threshold:.2});
 document.querySelectorAll('.card').forEach((c,i)=>{c.style.transitionDelay=i*.15+'s';io.observe(c);});
