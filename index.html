@@ -160,7 +160,11 @@ document.querySelectorAll('.flip2 button').forEach(b=>b.addEventListener('click'
 document.querySelectorAll('.card .pic').forEach(p=>{let x0=null,y0=0;
   p.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
   p.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
-    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5)side(p.closest('.card'),dx<0?'b':'f')},{passive:true});});
+    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5){p.dataset.swiped=Date.now();side(p.closest('.card'),dx<0?'b':'f')}},{passive:true});
+  // 点图片 = 进这件衣服的详情页（滑动和点 FRONT/BACK 不算）
+  p.style.cursor='pointer';
+  p.addEventListener('click',e=>{if(e.target.closest('.flip2'))return;if(Date.now()-(+p.dataset.swiped||0)<500)return;
+    const a=p.closest('.card').querySelector('.buy');if(a&&a.href&&!a.href.endsWith('#'))location.href=a.href;});});
 // shop cards
 const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('on')),{threshold:.2});
 document.querySelectorAll('.card').forEach((c,i)=>{c.style.transitionDelay=i*.15+'s';io.observe(c);});
