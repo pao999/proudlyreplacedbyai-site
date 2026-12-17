@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proudly Replaced by AI</title>
+<meta name="description" content="They replaced me with AI. So I built the AI. Proudly Replaced Co.">
+<style>
+@font-face{font-family:VT;src:url(fonts/VT323.ttf)}
+:root{--tvw:min(760px,86vw,95vh);--fg:#f2f2f2;--dim:#7a7a7a;--bg:#000}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);color:var(--fg)}
+body{font-family:VT,monospace;font-size:22px;line-height:1.25;overflow-x:hidden;-webkit-font-smoothing:none}
+a{color:inherit}
+/* scanlines */
+body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;
+  background:repeating-linear-gradient(to bottom,rgba(255,255,255,.035) 0 1px,transparent 1px 3px)}
+nav{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;
+  padding:18px 24px;font-size:20px;mix-blend-mode:difference}
+nav a{text-decoration:none}
+.sticky-wrap{position:relative}
+.sticky{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+
+/* 1. hero */
+#hero{height:170vh}
+.hint{position:absolute;bottom:28px;font-size:18px;color:var(--dim);animation:blink 1.2s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.cursor{display:inline-block;width:.5em;height:.8em;background:var(--fg);vertical-align:-.05em;animation:blink 1s steps(1) infinite}
+
+/* 2. story lines */
+#story{height:250vh}
+.lines{width:min(900px,88vw)}
+.line{font-size:clamp(34px,6vw,76px);line-height:1;margin:.25em 0;opacity:.08;transform:translateY(20px);transition:opacity .35s,transform .35s}
+.line.on{opacity:1;transform:none}
+.line.q{color:var(--dim)}
+
+/* 右下角小电视：一直在播 */
+#mtv{position:fixed;right:22px;bottom:22px;z-index:45;width:300px;cursor:pointer;transition:width .35s,bottom .3s;filter:drop-shadow(0 12px 30px rgba(0,0,0,.7))}
+#mtv.big{width:min(620px,90vw)}
+#mtv .body{position:relative;background:linear-gradient(160deg,#2c2c2c,#141414 60%,#0a0a0a);border:1px solid #3a3a3a;border-radius:18px;padding:9% 8% 17%}
+#mtv .ant{position:absolute;top:-34px;left:50%;width:70px;height:40px;margin-left:-35px;pointer-events:none}
+#mtv .ant:before,#mtv .ant:after{content:"";position:absolute;bottom:0;left:50%;width:2px;height:44px;background:#555;transform-origin:bottom}
+#mtv .ant:before{transform:rotate(-32deg)}#mtv .ant:after{transform:rotate(30deg)}
+.screen{position:relative;aspect-ratio:4/3.3;border-radius:22px/18px;overflow:hidden;background:#000;box-shadow:0 0 30px rgba(255,190,120,.15),inset 0 0 0 3px #050505}
+.screen video{width:100%;height:100%;object-fit:cover;filter:contrast(1.08) saturate(1.1)}
+.screen:before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.3) 0 2px,transparent 2px 4px)}
+.screen:after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.7) 100%),linear-gradient(120deg,rgba(255,255,255,.10),transparent 35%)}
+.screen .osd{position:absolute;top:6%;left:7%;z-index:4;font-size:16px;color:#9f9;text-shadow:0 0 6px #4f4}
+.screen .rec{position:absolute;top:6%;right:7%;z-index:4;font-size:16px;color:#f55;animation:blink 1s steps(1) infinite}
+.knobs{position:absolute;left:8%;right:8%;bottom:3%;height:12%;display:flex;align-items:center;justify-content:space-between;color:var(--dim);font-size:14px}
+.knobs i{display:inline-block;width:16px;height:16px;border-radius:50%;background:#222;border:2px solid #3a3a3a;margin-left:6px;vertical-align:middle}
+.screen #snow{position:absolute;inset:0;width:100%;height:100%;z-index:1;opacity:.07;image-rendering:pixelated;mix-blend-mode:screen;pointer-events:none}
+.screen.static #snow{opacity:1;mix-blend-mode:normal}
+.screen .roll{position:absolute;left:0;right:0;height:18%;top:-20%;z-index:1;pointer-events:none;
+  background:linear-gradient(to bottom,transparent,rgba(255,255,255,.07),transparent);animation:roll 6s linear infinite}
+@keyframes roll{to{top:110%}}
+.screen .nosig{position:absolute;inset:0;z-index:4;display:none;align-items:center;justify-content:center;font-size:clamp(20px,3vw,30px);color:#fff;letter-spacing:.1em;text-shadow:0 0 8px #fff}
+.screen.static .nosig.on{display:flex}
+.screen.glitch video{animation:glitch .18s steps(2) infinite;filter:contrast(1.4) saturate(1.6) hue-rotate(-12deg)}
+@keyframes glitch{0%{transform:translate(-6px,0) skewX(4deg);clip-path:inset(0 0 55% 0)}50%{transform:translate(7px,2px) skewX(-3deg);clip-path:inset(40% 0 0 0)}100%{transform:translate(-2px,-1px);clip-path:inset(0)}}
+.screen.glitch .osd{transform:translateX(4px);color:#f9f}
+.skip{position:absolute;bottom:70px;font-size:22px;border:2px solid var(--fg);padding:8px 18px;text-decoration:none}
+.skip:hover{background:var(--fg);color:var(--bg)}
+#bar{display:none}
+#scene{height:520vh;position:relative}
+.sticky3d{position:sticky;top:0;height:100vh;overflow:hidden}
+#c3d{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sticky3d .hint{left:0;right:0;text-align:center}
+.sticky3d .skip{left:50%;transform:translateX(-50%);z-index:2}
+.sticky3d .skip:hover{transform:translateX(-50%)}
+#srcvid{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}
+#mtv{opacity:0;pointer-events:none;transition:opacity .4s,width .35s,bottom .3s}
+body.past3d #mtv{opacity:1;pointer-events:auto}
+/* 4. shop */
+#shop{padding:18vh 6vw 10vh}
+#shop h2{font-size:clamp(40px,7vw,96px);font-weight:normal;margin-bottom:6vh}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4vw;max-width:980px;margin:0 auto}
+#shop h2{max-width:980px;margin-left:auto;margin-right:auto}
+.card{opacity:0;transform:translateY(60px);transition:opacity .7s,transform .7s}
+.card.on{opacity:1;transform:none}
+.card .pic{position:relative;aspect-ratio:1/1;background:radial-gradient(circle at 50% 45%,#262626,#0b0b0b 70%);overflow:hidden}
+.card .pic img{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain;transition:opacity .4s;filter:drop-shadow(0 18px 24px rgba(0,0,0,.6))}
+.card .pic img.b{opacity:0}
+.card:hover .pic img.b,.card.flip .pic img.b{opacity:1}
+.card:hover .pic img.f,.card.flip .pic img.f{opacity:0}
+.flipbtn{position:absolute;left:12px;bottom:10px;z-index:2;font-size:18px;color:var(--dim);background:none;border:0;font-family:inherit;cursor:pointer}
+.card .meta{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;font-size:26px}
+.card .sub{color:var(--dim);font-size:20px}
+.buy{display:inline-block;margin-top:14px;border:2px solid var(--fg);padding:8px 18px;text-decoration:none;font-size:24px}
+.buy:hover{background:var(--fg);color:var(--bg)}
+
+/* 5. footer */
+footer{padding:20vh 6vw 8vh;text-align:center}
+footer .tag{font-size:clamp(30px,5vw,64px)}
+footer .small{margin-top:40px;color:var(--dim);font-size:18px}
+
+@media (prefers-reduced-motion:reduce){
+  .line,.stage img,.card{opacity:1!important;transform:none!important;transition:none}
+}
+@media (max-width:700px){
+  body{font-size:20px}
+  nav{padding:14px 16px;font-size:18px}
+  #mtv{width:150px;right:10px;bottom:74px}
+  #mtv.big{width:92vw}
+  #mtv .ant{display:none}
+  .screen .osd,.screen .rec{font-size:11px}
+  .knobs{font-size:10px}.knobs i{width:9px;height:9px}
+  #bar{display:flex;position:fixed;left:10px;right:10px;bottom:10px;z-index:46;justify-content:space-between;align-items:center;
+    background:var(--fg);color:var(--bg);padding:14px 18px;font-size:22px;text-decoration:none;transition:transform .3s}
+  #bar.hide{transform:translateY(140%)}
+  body.shopview #mtv{bottom:10px}
+  .skip{display:none}
+  .hint{bottom:auto;top:76%}
+  #shop{padding:12vh 5vw 120px}
+  .grid{grid-template-columns:1fr;gap:12vw}
+}
+</style>
+</head>
+<body>
+<nav><span>PROUDLY REPLACED CO.</span><a href="#shop">SHOP</a></nav>
+
+<video id="srcvid" src="vid/highlights.mp4" autoplay muted loop playsinline preload="auto"></video>
+<section id="scene"><div class="sticky3d">
+  <canvas id="c3d"></canvas>
+  <a class="skip" href="#shop">SKIP TO SHOP &rarr;</a>
+  <div class="hint">SCROLL &darr;</div>
+</div></section>
+
+<section id="shop">
+  <h2>EMPLOYEE MERCH</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="pic"><img class="f" src="img/flat-text-front.webp" alt="Proudly Replaced tee, front"><img class="b" src="img/flat-back.webp" alt="Back print"><button class="flipbtn">FRONT / BACK</button></div>
+      <div class="meta"><span>PROUDLY REPLACED TEE</span><span>$49 USD</span></div>
+      <div class="sub">Black. Left chest + back.</div>
+      <a class="buy" href="#" data-shop="/product/36281038">BUY &rarr;</a>
+    </div>
+    <div class="card">
+      <div class="pic"><img class="f" src="img/flat-icons-front.webp" alt="My Replacement tee, front"><img class="b" src="img/flat-back.webp" alt="Back print"><button class="flipbtn">FRONT / BACK</button></div>
+      <div class="meta"><span>MY REPLACEMENT TEE</span><span>$49 USD</span></div>
+      <div class="sub">Black. Front + back.</div>
+      <a class="buy" href="#" data-shop="/product/36279946">BUY &rarr;</a>
+    </div>
+  </div>
+</section>
+
+<div id="mtv" title="Click to enlarge"><div class="ant"></div><div class="body">
+  <div class="screen">
+    <video id="tvvid" src="vid/highlights.mp4" poster="vid/highlights-poster.jpg" autoplay muted loop playsinline preload="auto"></video>
+    <canvas id="snow" width="120" height="100"></canvas><div class="roll"></div><div class="nosig">NO SIGNAL</div>
+    <div class="osd">CH 01</div><div class="rec">&#9679; REC</div>
+  </div>
+  <div class="knobs"><span>EP01 &middot; THE PITCH</span><span><i></i><i></i></span></div>
+</div></div>
+<a id="bar" href="#shop"><span>REPLACEMENT TEES</span><span>$49 USD &rarr;</span></a>
+
+<footer>
+  <div class="small">&copy; 2026 PROUDLY REPLACED CO. &middot; PROUDLYREPLACEDBYAI.COM</div>
+</footer>
+
+<script>
+const SHOP='https://shop.proudlyreplacedbyai.com';
+document.querySelectorAll('[data-shop]').forEach(a=>a.href=SHOP+(a.dataset.shop||''));
+
+// 滚过 3D 场景后，右下角小电视才出来
+const SC=document.getElementById('scene');
+addEventListener('scroll',()=>document.body.classList.toggle('past3d',SC.getBoundingClientRect().bottom<innerHeight*0.6),{passive:true});
+// 千禧年旧电视：常驻细噪 + 隔几秒雪花/信号撕裂
+const scr=document.querySelector('.screen'),snow=document.getElementById('snow'),sx=snow.getContext('2d'),nosig=document.querySelector('.nosig');
+const img=sx.createImageData(snow.width,snow.height);
+(function noise(){const d=img.data;for(let i=0;i<d.length;i+=4){const v=Math.random()*255|0;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}sx.putImageData(img,0,0);setTimeout(()=>requestAnimationFrame(noise),40)})();
+function hit(){
+  const r=Math.random();
+  if(r<.55){scr.classList.add('static');nosig.classList.toggle('on',Math.random()<.35);setTimeout(()=>scr.classList.remove('static'),220+Math.random()*420);}
+  else{scr.classList.add('glitch');setTimeout(()=>scr.classList.remove('glitch'),150+Math.random()*350);}
+  setTimeout(hit,2500+Math.random()*3500);
+}
+setTimeout(hit,1800);
+
+// 小电视点一下放大/缩回；购买条在商品区出现时收起
+const mtv=document.getElementById('mtv');mtv.addEventListener('click',()=>mtv.classList.toggle('big'));
+const bar=document.getElementById('bar'),shop=document.getElementById('shop');
+new IntersectionObserver(es=>es.forEach(e=>{bar.classList.toggle('hide',e.isIntersecting);document.body.classList.toggle('shopview',e.isIntersecting)}),{threshold:.05}).observe(shop);
+document.querySelectorAll('.flipbtn').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();b.closest('.card').classList.toggle('flip')}));
+// shop cards
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('on')),{threshold:.2});
+document.querySelectorAll('.card').forEach((c,i)=>{c.style.transitionDelay=i*.15+'s';io.observe(c);});
+</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+<script type="module" src="scene.js"></script>
+</body>
+</html>
