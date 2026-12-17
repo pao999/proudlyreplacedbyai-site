@@ -35,12 +35,6 @@ nav a{text-decoration:none}
 .line.q{color:var(--dim)}
 
 /* 右下角小电视：一直在播 */
-#mtv{position:fixed;right:22px;bottom:22px;z-index:45;width:300px;cursor:pointer;transition:width .35s,bottom .3s;filter:drop-shadow(0 12px 30px rgba(0,0,0,.7))}
-#mtv.big{width:min(620px,90vw)}
-#mtv .body{position:relative;background:linear-gradient(160deg,#2c2c2c,#141414 60%,#0a0a0a);border:1px solid #3a3a3a;border-radius:18px;padding:9% 8% 17%}
-#mtv .ant{position:absolute;top:-34px;left:50%;width:70px;height:40px;margin-left:-35px;pointer-events:none}
-#mtv .ant:before,#mtv .ant:after{content:"";position:absolute;bottom:0;left:50%;width:2px;height:44px;background:#555;transform-origin:bottom}
-#mtv .ant:before{transform:rotate(-32deg)}#mtv .ant:after{transform:rotate(30deg)}
 .screen{position:relative;aspect-ratio:4/3.3;border-radius:22px/18px;overflow:hidden;background:#000;box-shadow:0 0 30px rgba(255,190,120,.15),inset 0 0 0 3px #050505}
 .screen video{width:100%;height:100%;object-fit:cover;filter:contrast(1.08) saturate(1.1)}
 .screen:before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.3) 0 2px,transparent 2px 4px)}
@@ -64,21 +58,22 @@ nav a{text-decoration:none}
 #bar{display:none}
 #scene{height:520vh;position:relative}
 .sticky3d{position:sticky;top:0;height:100vh;overflow:hidden}
-#c3d{position:absolute;inset:0;width:100%;height:100%;display:block}
+#c3d{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
 .sticky3d .hint{left:0;right:0;text-align:center}
 .sticky3d .skip{left:50%;transform:translateX(-50%);z-index:2}
 .sticky3d .skip:hover{transform:translateX(-50%)}
 #srcvid{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}
-#mtv{opacity:0;pointer-events:none;transition:opacity .4s,width .35s,bottom .3s}
-body.past3d #mtv{opacity:1;pointer-events:auto}
 /* 4. shop */
-#shop{padding:18vh 6vw 10vh}
+#shop{padding:18vh 6vw 10vh;position:relative;z-index:1}
+footer{position:relative;z-index:1}
+.sticky3d .skip,.sticky3d .hint{transition:opacity .4s}body.scrolled .sticky3d .skip,body.scrolled .sticky3d .hint{opacity:0;pointer-events:none}
+.sticky3d .skip,.sticky3d .hint{z-index:2}
 #shop h2{font-size:clamp(40px,7vw,96px);font-weight:normal;margin-bottom:6vh}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4vw;max-width:980px;margin:0 auto}
-#shop h2{max-width:980px;margin-left:auto;margin-right:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:3vw;max-width:820px;margin:0}
+#shop h2{max-width:820px}
 .card{opacity:0;transform:translateY(60px);transition:opacity .7s,transform .7s}
 .card.on{opacity:1;transform:none}
-.card .pic{position:relative;aspect-ratio:1/1;background:radial-gradient(circle at 50% 45%,#262626,#0b0b0b 70%);overflow:hidden}
+.card .pic{position:relative;aspect-ratio:1/1;background:radial-gradient(circle at 50% 45%,rgba(40,40,40,.55),rgba(8,8,8,.35) 70%);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border:1px solid rgba(255,255,255,.08);overflow:hidden}
 .card .pic img{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain;transition:opacity .4s;filter:drop-shadow(0 18px 24px rgba(0,0,0,.6))}
 .card .pic img.b{opacity:0}
 .card.flip .pic img.b{opacity:1}
@@ -101,15 +96,11 @@ footer .small{margin-top:40px;color:var(--dim);font-size:18px}
 @media (max-width:700px){
   body{font-size:20px}
   nav{padding:14px 16px;font-size:18px}
-  #mtv{width:150px;right:10px;bottom:74px}
-  #mtv.big{width:92vw}
-  #mtv .ant{display:none}
-  .screen .osd,.screen .rec{font-size:11px}
+        .screen .osd,.screen .rec{font-size:11px}
   .knobs{font-size:10px}.knobs i{width:9px;height:9px}
   #bar{display:flex;position:fixed;left:10px;right:10px;bottom:10px;z-index:46;justify-content:space-between;align-items:center;
     background:var(--fg);color:var(--bg);padding:14px 18px;font-size:22px;text-decoration:none;transition:transform .3s}
   #bar.hide{transform:translateY(140%)}
-  body.shopview #mtv{bottom:10px}
   .skip{display:none}
   .hint{bottom:auto;top:76%}
   #shop{padding:12vh 5vw 120px}
@@ -157,6 +148,7 @@ document.querySelectorAll('[data-shop]').forEach(a=>a.href=SHOP+(a.dataset.shop|
 
 // 滚过 3D 场景后，右下角小电视才出来
 const SC=document.getElementById('scene');
+addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>innerHeight*0.3),{passive:true});
 addEventListener('scroll',()=>document.body.classList.toggle('past3d',SC.getBoundingClientRect().bottom<innerHeight*0.6),{passive:true});
 
 // 购买条在商品区出现时收起

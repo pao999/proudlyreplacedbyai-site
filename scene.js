@@ -8,6 +8,7 @@ import { OutputPass } from './vendor/addons/postprocessing/OutputPass.js';
 
 const canvas = document.getElementById('c3d');
 const SEC = document.getElementById('scene');
+const SHOP = document.getElementById('shop');
 const mobile = () => innerWidth / innerHeight < 0.9;
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -27,7 +28,7 @@ const rim = new THREE.DirectionalLight(0xffb070, 0.45); rim.position.set(4, 3, -
 
 // 地板 + 后墙：接电视的光和字的影子
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40),
-  new THREE.MeshStandardMaterial({ color: 0x161412, roughness: 0.62, metalness: 0.08 }));
+  new THREE.MeshStandardMaterial({ color: 0x161412, roughness: 0.5, metalness: 0.1, transparent: true, opacity: 0.84 }));
 floor.rotation.x = -Math.PI / 2; floor.position.y = -1.25; floor.receiveShadow = true; scene.add(floor);
 const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 14),
   new THREE.MeshStandardMaterial({ color: 0x0e0e0e, roughness: 0.9 }));
@@ -88,6 +89,13 @@ const stand = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.42, 1.6),
   new THREE.MeshStandardMaterial({ color: 0x1b1612, roughness: 0.7 }));
 stand.position.set(0, -1.04, 0); stand.receiveShadow = true; stand.castShadow = true; tv.add(stand);
 tv.position.y = 0.43;
+// 倒影：地板半透明，下面放一台倒过来的电视（共用屏幕材质，所以画面同步）
+const refl = tv.clone(true); refl.traverse(o => { o.castShadow = false; o.receiveShadow = false; }); scene.add(refl);
+const FLOOR_Y = -1.25;
+function syncRefl() {
+  refl.position.set(tv.position.x, 2 * FLOOR_Y - tv.position.y, tv.position.z);
+  refl.rotation.copy(tv.rotation); refl.scale.set(tv.scale.x, -tv.scale.y, tv.scale.z);
+}
 
 // 屏幕的光：颜色跟着画面走
 const tvLight = new THREE.SpotLight(0xffffff, 0, 14, 0.95, 0.85, 1.3);
@@ -96,6 +104,7 @@ tvLight.shadow.bias = -0.0005; tvLight.shadow.radius = 4;
 screen.add(tvLight); tvLight.position.set(0, 0, 0.12);
 const tgt = new THREE.Object3D(); tgt.position.set(-0.9, -0.9, 6); screen.add(tgt); tvLight.target = tgt;
 const glow = new THREE.PointLight(0xffffff, 0, 5, 2); glow.position.set(0, 0, 0.5); screen.add(glow);
+scene.background = new THREE.Color(0x020202);
 
 const samp = document.createElement('canvas'); samp.width = 16; samp.height = 12;
 const sctx = samp.getContext('2d', { willReadFrequently: true });
@@ -136,6 +145,7 @@ function textPlane(str, hPx, worldH, align) {
 const title = ['PROUDLY', 'REPLACED', 'BY AI'].map(s => textPlane(s, 200, 0.62, 'center'));
 const lines = ['They replaced me with AI.', 'So I built the AI.', 'Now it does my old job.', '"Where\'s your money from?"', '"My replacement sends it."']
   .map(s => textPlane(s, 120, 0.3, 'left'));
+lines.forEach(l => { l.material.opacity = 0; l.visible = false; });
 const tGroup = new THREE.Group(), lGroup = new THREE.Group(); scene.add(tGroup, lGroup);
 title.forEach(m => tGroup.add(m)); lines.forEach(m => lGroup.add(m));
 
@@ -155,6 +165,7 @@ function layout() {
     lGroup.scale.setScalar(1);
     lines.forEach((l, i) => l.position.set(-2.75, 0.05 - i * 0.27, 0.3));
   }
+  syncRefl();
 }
 
 const composer = new EffectComposer(renderer);
@@ -168,6 +179,8 @@ addEventListener('pointermove', e => { mx = e.clientX / innerWidth - 0.5; my = e
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const prog = () => { const r = SEC.getBoundingClientRect(); return clamp(-r.top / (r.height - innerHeight)); };
 const t0 = performance.now();
+const sp = () => clamp((innerHeight - SHOP.getBoundingClientRect().top) / innerHeight);
+const lerp = (a, b, k) => a + (b - a) * k; const ease = k => k * k * (3 - 2 * k);
 
 function frame(now) {
   const t = (now - t0) / 1000, p = prog(), m = mobile();
@@ -193,16 +206,23 @@ function frame(now) {
   lines.forEach((l, i) => {
     const on = clamp(k - i), active = on > 0 && k < i + 1.6;
     const a = p < 0.2 ? 0 : (on > 0 ? (active ? 1 : 0.45) : 0.07);
-    l.material.opacity += (a - l.material.opacity) * 0.15;
+    const a2 = a * (1 - sp());
+    l.material.opacity += (a2 - l.material.opacity) * 0.15;
     l.visible = l.material.opacity > 0.01;
     l.material.emissive.copy(col).lerp(new THREE.Color(1, 1, 1), active ? 0.25 : 0.1);
     l.material.emissiveIntensity = (active ? 0.9 : 0.25) * flick;
   });
   // 镜头：慢慢推近电视，跟鼠标轻微晃
   const push = clamp((p - 0.15) / 0.85);
-  if (m) { camera.position.set(mx * 0.3, 1.25 - my * 0.2, 6.4 - push * 1.0); camera.lookAt(0, 0.05, -1.6); }
-  else { camera.position.set(-0.4 + mx * 0.6, 1.45 - my * 0.3, 6.3 - push * 0.9); camera.lookAt(-0.4, -0.35, -1.0); }
-  canvas.style.opacity = 1 - clamp((p - 0.94) / 0.06);
+  // 进入衣服区：镜头往后往左退，电视留在右边继续播、继续照地板
+  const s = ease(sp());
+  if (m) {
+    camera.position.set(mx * 0.3, lerp(1.25, 2.1, s) - my * 0.2, lerp(6.4 - push * 1.0, 8.2, s));
+    camera.lookAt(0, lerp(0.05, 0.9, s), -1.6);
+  } else {
+    camera.position.set(lerp(-0.4, -3.0, s) + mx * 0.6, lerp(1.45, 1.2, s) - my * 0.3, lerp(6.3 - push * 0.9, 6.8, s));
+    camera.lookAt(lerp(-0.4, -2.6, s), lerp(-0.35, -0.1, s), -1.0);
+  }
   composer.render();
   requestAnimationFrame(frame);
 }
