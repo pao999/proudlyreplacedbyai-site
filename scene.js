@@ -174,6 +174,19 @@ const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.
 composer.addPass(bloom); composer.addPass(new OutputPass());
 layout(); addEventListener('resize', layout);
 
+// 点电视 = 弹出看整集（index.html 里的 #ep 弹窗）
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+const tvHit = (x, y) => { ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); return ray.intersectObject(tv, true).length > 0; };
+const onScene = t => t === canvas || (t.closest && !t.closest('a,button,.card,#ep,nav,#promo,footer'));
+// iPhone Safari 上点普通 div 不触发 click，所以用 pointerdown/up 自己判「点了一下」（移动 <10px、<500ms）
+let pd = null;
+addEventListener('pointerdown', e => { pd = { x: e.clientX, y: e.clientY, t: performance.now(), tg: e.target }; }, { passive: true });
+addEventListener('pointerup', e => {
+  if (!pd) return; const d = Math.hypot(e.clientX - pd.x, e.clientY - pd.y), dt = performance.now() - pd.t, tg = pd.tg; pd = null;
+  if (d < 10 && dt < 500 && onScene(tg) && tvHit(e.clientX, e.clientY)) window.dispatchEvent(new Event('opentv'));
+}, { passive: true });
+addEventListener('pointermove', e => { const on = onScene(e.target) && tvHit(e.clientX, e.clientY); document.body.style.cursor = on ? 'pointer' : ''; }, { passive: true });
+
 let mx = 0, my = 0;
 addEventListener('pointermove', e => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; }, { passive: true });
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));

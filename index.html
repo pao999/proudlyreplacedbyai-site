@@ -106,9 +106,25 @@ footer .small{margin-top:40px;color:var(--dim);font-size:18px}
   #shop{padding:12vh 5vw 120px}
   .grid{grid-template-columns:1fr;gap:12vw}
 }
+
+/* 运费减 $5 提示条 */
+#promo{position:fixed;top:0;left:0;right:0;z-index:41;text-align:center;font-size:17px;letter-spacing:.06em;padding:4px 10px;background:var(--fg);color:var(--bg)}
+nav{top:27px!important}
+.ship{color:var(--dim);font-size:19px;margin-top:4px}
+/* 点电视看整集 */
+#ep{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;opacity:0;pointer-events:none;transition:opacity .25s}
+body.epopen #ep{opacity:1;pointer-events:auto}
+body.epopen{overflow:hidden}
+body.epopen #bar{display:none}
+#ep video{max-height:78vh;max-width:92vw;aspect-ratio:9/16;background:#000;border:2px solid var(--fg)}
+#ep .go{border:2px solid var(--fg);padding:8px 18px;font-size:24px;text-decoration:none;background:none;color:var(--fg);font-family:inherit;cursor:pointer}
+#ep .go:hover{background:var(--fg);color:var(--bg)}
+#ep .x{position:absolute;top:14px;right:18px;background:none;border:0;color:var(--fg);font-family:inherit;font-size:26px;cursor:pointer}
+#ep .tip{color:var(--dim);font-size:18px}
 </style>
 </head>
 <body>
+<div id="promo">$5 OFF SHIPPING ON EVERY TEE</div>
 <nav><span>PROUDLY REPLACED BY AI CO.</span><a href="#shop">SHOP</a></nav>
 
 <video id="srcvid" src="vid/highlights.mp4" autoplay muted loop playsinline preload="auto"></video>
@@ -124,17 +140,27 @@ footer .small{margin-top:40px;color:var(--dim);font-size:18px}
     <div class="card">
       <div class="pic"><img class="f" src="img/flat-text-front.webp" alt="Proudly Replaced tee, front"><img class="b" src="img/flat-back.webp" alt="Back print"><div class="flip2"><button class="on" data-side="f">FRONT</button><button data-side="b">BACK</button></div></div>
       <div class="meta"><span>PROUDLY REPLACED TEE</span><span>$49 USD</span></div>
+      <div class="ship">$5 off shipping</div>
       <a class="buy" href="#" data-shop="/product/36281038">BUY &rarr;</a>
     </div>
     <div class="card">
       <div class="pic"><img class="f" src="img/flat-icons-front.webp" alt="My Replacement tee, front"><img class="b" src="img/flat-back.webp" alt="Back print"><div class="flip2"><button class="on" data-side="f">FRONT</button><button data-side="b">BACK</button></div></div>
       <div class="meta"><span>MY REPLACEMENT TEE</span><span>$49 USD</span></div>
+      <div class="ship">$5 off shipping</div>
       <a class="buy" href="#" data-shop="/product/36279946">BUY &rarr;</a>
     </div>
   </div>
 </section>
 
 <a id="bar" href="#shop"><span>REPLACEMENT TEES</span><span>$49 USD &rarr;</span></a>
+
+
+<div id="ep" aria-hidden="true">
+  <button class="x" aria-label="Close">&times;</button>
+  <video id="epv" src="vid/ep02.mp4" poster="vid/ep02-poster.jpg" playsinline controls preload="none"></video>
+  <button class="go">SHOP THE TEES &rarr;</button>
+  <div class="tip">SWIPE UP OR TAP OUTSIDE FOR THE SHOP</div>
+</div>
 
 <footer>
   <div class="small">&copy; 2026 PROUDLY REPLACED BY AI CO. &middot; PROUDLYREPLACEDBYAI.COM</div>
@@ -163,11 +189,24 @@ document.querySelectorAll('.card .pic').forEach(p=>{let x0=null,y0=0;
   p.style.cursor='pointer';
   p.addEventListener('click',e=>{if(e.target.closest('.flip2'))return;if(Date.now()-(+p.dataset.swiped||0)<500)return;
     const a=p.closest('.card').querySelector('.buy');if(a&&a.href&&!a.href.endsWith('#'))location.href=a.href;});});
+
+// 点电视 → 弹窗放整集；点外面 / 往上滑 / 点按钮 / 看完 → 关掉滚到衣服区
+const ep=document.getElementById('ep'),epv=document.getElementById('epv');
+function epOpen(){document.body.classList.add('epopen');epv.currentTime=0;epv.muted=false;epv.play().catch(()=>{epv.muted=true;epv.play().catch(()=>{})});}
+function epShop(){epv.pause();document.body.classList.remove('epopen');shop.scrollIntoView({behavior:'smooth'});}
+addEventListener('opentv',epOpen);
+ep.querySelector('.go').addEventListener('click',epShop);
+ep.querySelector('.x').addEventListener('click',epShop);
+ep.addEventListener('click',e=>{if(e.target===ep)epShop()});
+epv.addEventListener('ended',epShop);
+let ey=null;ep.addEventListener('touchstart',e=>{ey=e.touches[0].clientY},{passive:true});
+ep.addEventListener('touchend',e=>{if(ey!==null&&ey-e.changedTouches[0].clientY>60)epShop();ey=null},{passive:true});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('epopen'))epShop()});
 // shop cards
 const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('on')),{threshold:.2});
 document.querySelectorAll('.card').forEach((c,i)=>{c.style.transitionDelay=i*.15+'s';io.observe(c);});
 </script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
-<script type="module" src="scene.js"></script>
+<script type="module" src="scene.js?v=2"></script>
 </body>
 </html>
